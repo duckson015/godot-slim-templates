@@ -28,11 +28,12 @@ jobs:
           pip install scons
       - name: Build
         working-directory: godot
-        run: scons platform=linuxbsd arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(nproc)
+        run: scons platform=linuxbsd target=template_release arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(nproc)
       - uses: actions/upload-artifact@v4
         with:
           name: linux-template
           path: godot/bin/godot.linuxbsd.template_release.x86_64
+          if-no-files-found: error
 
   windows:
     runs-on: windows-latest
@@ -46,11 +47,12 @@ jobs:
       - run: pip install scons
       - name: Build
         working-directory: godot
-        run: scons platform=windows arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild
+        run: scons platform=windows target=template_release arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild
       - uses: actions/upload-artifact@v4
         with:
           name: windows-template
           path: godot/bin/godot.windows.template_release.x86_64.exe
+          if-no-files-found: error
 
   web:
     runs-on: ubuntu-22.04
@@ -70,11 +72,12 @@ jobs:
       - run: pip install scons
       - name: Build
         working-directory: godot
-        run: scons platform=web threads=no profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(nproc)
+        run: scons platform=web target=template_release threads=no profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(nproc)
       - uses: actions/upload-artifact@v4
         with:
           name: web-template
           path: godot/bin/godot.web.template_release.wasm32.nothreads.zip
+          if-no-files-found: error
 
   macos:
     runs-on: macos-latest
@@ -87,8 +90,8 @@ jobs:
       - name: Build (Apple Silicon + Intel)
         working-directory: godot
         run: |
-          scons platform=macos arch=arm64  profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(sysctl -n hw.ncpu)
-          scons platform=macos arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(sysctl -n hw.ncpu)
+          scons platform=macos target=template_release arch=arm64  profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(sysctl -n hw.ncpu)
+          scons platform=macos target=template_release arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(sysctl -n hw.ncpu)
       - name: Package macos.zip
         working-directory: godot
         run: |
@@ -103,3 +106,4 @@ jobs:
         with:
           name: macos-template
           path: godot/macos.zip
+          if-no-files-found: error
