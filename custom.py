@@ -20,7 +20,7 @@ forward_mobile_renderer = "no"
 disable_xr = "yes"
 disable_navigation_2d = "yes"
 disable_navigation_3d = "yes"
-disable_physics_2d = "yes"
+# disable_physics_2d left on: TouchScreenButton needs 2D shapes
 
 # Simple text renderer (fine for English/Hungarian; drops Arabic/Hindi-style shaping).
 module_text_server_adv_enabled = "no"
