@@ -1,0 +1,105 @@
+name: Build slim export templates
+
+on:
+  workflow_dispatch:
+    inputs:
+      godot_version:
+        description: "Godot version (must match your editor exactly)"
+        default: "4.7.2-stable"
+        required: true
+
+env:
+  GODOT_TAG: ${{ github.event.inputs.godot_version }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cfg }
+      - uses: actions/checkout@v4
+        with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libx11-dev libxcursor-dev \
+            libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev \
+            libudev-dev libxi-dev libxrandr-dev libwayland-dev
+          pip install scons
+      - name: Build
+        working-directory: godot
+        run: scons platform=linuxbsd arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(nproc)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-template
+          path: godot/bin/godot.linuxbsd.template_release.x86_64
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cfg }
+      - uses: actions/checkout@v4
+        with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install scons
+      - name: Build
+        working-directory: godot
+        run: scons platform=windows arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-template
+          path: godot/bin/godot.windows.template_release.x86_64.exe
+
+  web:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cfg }
+      - uses: actions/checkout@v4
+        with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
+      - name: Find the Emscripten version Godot uses
+        id: em
+        run: |
+          V=$(grep -oP 'EM_VERSION:\s*\K[0-9.]+' godot/.github/workflows/web_builds.yml | head -1)
+          echo "Using Emscripten $V"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - uses: mymindstorm/setup-emsdk@v14
+        with: { version: "${{ steps.em.outputs.version }}" }
+      - run: pip install scons
+      - name: Build
+        working-directory: godot
+        run: scons platform=web threads=no profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(nproc)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-template
+          path: godot/bin/godot.web.template_release.wasm32.nothreads.zip
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: cfg }
+      - uses: actions/checkout@v4
+        with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
+      - run: pip3 install scons || pip3 install --break-system-packages scons
+      - name: Build (Apple Silicon + Intel)
+        working-directory: godot
+        run: |
+          scons platform=macos arch=arm64  profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(sysctl -n hw.ncpu)
+          scons platform=macos arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(sysctl -n hw.ncpu)
+      - name: Package macos.zip
+        working-directory: godot
+        run: |
+          lipo -create bin/godot.macos.template_release.arm64 bin/godot.macos.template_release.x86_64 \
+            -output bin/godot.macos.template_release.universal
+          cp -R misc/dist/macos_template.app .
+          mkdir -p macos_template.app/Contents/MacOS
+          cp bin/godot.macos.template_release.universal macos_template.app/Contents/MacOS/godot_macos_release.universal
+          chmod +x macos_template.app/Contents/MacOS/*
+          zip -q -9 -r macos.zip macos_template.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-template
+          path: godot/macos.zip
