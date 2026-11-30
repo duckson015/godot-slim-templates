@@ -5,20 +5,54 @@ on:
     inputs:
       godot_version:
         description: "Godot version (must match your editor exactly)"
+        type: string
         default: "4.7.2-stable"
-        required: true
+      profile:
+        description: "Profile folder name inside profiles/"
+        type: string
+        default: "simplefps"
+      linux:
+        description: "Linux (x86_64)"
+        type: boolean
+        default: true
+      windows:
+        description: "Windows (x86_64)"
+        type: boolean
+        default: true
+      web:
+        description: "Web"
+        type: boolean
+        default: true
+      web_threads:
+        description: "Web: thread support (leave off unless your Web export has it on)"
+        type: boolean
+        default: false
+      macos:
+        description: "macOS (Apple Silicon + Intel)"
+        type: boolean
+        default: false
+      macos_runner:
+        description: "Mac machine to build on (try another if one is stuck)"
+        type: choice
+        options: [macos-15-intel, macos-latest, macos-15, macos-14]
+        default: macos-15-intel
 
 env:
-  GODOT_TAG: ${{ github.event.inputs.godot_version }}
+  GODOT_TAG: ${{ inputs.godot_version }}
+  PROFILE: ${{ inputs.profile }}
+  NAME: ${{ inputs.profile }}-${{ inputs.godot_version }}
 
 jobs:
   linux:
+    if: inputs.linux
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
         with: { path: cfg }
       - uses: actions/checkout@v4
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
+      - id: p
+        run: bash cfg/scripts/profile-args.sh
       - name: Install dependencies
         run: |
           sudo apt-get update
@@ -28,39 +62,47 @@ jobs:
           pip install scons
       - name: Build
         working-directory: godot
-        run: scons platform=linuxbsd target=template_release arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(nproc)
+        run: scons platform=linuxbsd target=template_release arch=x86_64 ${{ steps.p.outputs.args }} -j$(nproc)
       - uses: actions/upload-artifact@v4
         with:
-          name: linux-template
+          name: ${{ env.NAME }}-linux
           path: godot/bin/godot.linuxbsd.template_release.x86_64
           if-no-files-found: error
 
   windows:
+    if: inputs.windows
     runs-on: windows-latest
+    defaults:
+      run: { shell: bash }
     steps:
       - uses: actions/checkout@v4
         with: { path: cfg }
       - uses: actions/checkout@v4
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
+      - id: p
+        run: bash cfg/scripts/profile-args.sh
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install scons
       - name: Build
         working-directory: godot
-        run: scons platform=windows target=template_release arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild
+        run: scons platform=windows target=template_release arch=x86_64 ${{ steps.p.outputs.args }}
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-template
+          name: ${{ env.NAME }}-windows
           path: godot/bin/godot.windows.template_release.x86_64.exe
           if-no-files-found: error
 
   web:
+    if: inputs.web
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
         with: { path: cfg }
       - uses: actions/checkout@v4
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
+      - id: p
+        run: bash cfg/scripts/profile-args.sh
       - name: Find the Emscripten version Godot uses
         id: em
         run: |
@@ -72,26 +114,29 @@ jobs:
       - run: pip install scons
       - name: Build
         working-directory: godot
-        run: scons platform=web target=template_release threads=no profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(nproc)
+        run: scons platform=web target=template_release threads=${{ inputs.web_threads && 'yes' || 'no' }} ${{ steps.p.outputs.args }} -j$(nproc)
       - uses: actions/upload-artifact@v4
         with:
-          name: web-template
-          path: godot/bin/godot.web.template_release.wasm32.nothreads.zip
+          name: ${{ env.NAME }}-web
+          path: godot/bin/godot.web.template_release.wasm32*.zip
           if-no-files-found: error
 
   macos:
-    runs-on: macos-latest
+    if: inputs.macos
+    runs-on: ${{ inputs.macos_runner }}
     steps:
       - uses: actions/checkout@v4
         with: { path: cfg }
       - uses: actions/checkout@v4
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
+      - id: p
+        run: bash cfg/scripts/profile-args.sh
       - run: pip3 install scons || pip3 install --break-system-packages scons
       - name: Build (Apple Silicon + Intel)
         working-directory: godot
         run: |
-          scons platform=macos target=template_release arch=arm64  profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(sysctl -n hw.ncpu)
-          scons platform=macos target=template_release arch=x86_64 profile=../cfg/custom.py build_profile=../cfg/slim.gdbuild -j$(sysctl -n hw.ncpu)
+          scons platform=macos target=template_release arch=arm64  ${{ steps.p.outputs.args }} -j$(sysctl -n hw.ncpu)
+          scons platform=macos target=template_release arch=x86_64 ${{ steps.p.outputs.args }} -j$(sysctl -n hw.ncpu)
       - name: Package macos.zip
         working-directory: godot
         run: |
@@ -104,6 +149,6 @@ jobs:
           zip -q -9 -r macos.zip macos_template.app
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-template
+          name: ${{ env.NAME }}-macos
           path: godot/macos.zip
           if-no-files-found: error
