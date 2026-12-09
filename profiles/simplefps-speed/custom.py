@@ -1,6 +1,7 @@
 # Build settings for simplefps: slim Godot export templates, built for speed.
-# The same as profiles/simplefps (modules and class list dropped), but optimize = "speed":
-# the "size" build ran the engine (physics, scene, skeletons) 15-50% slower on the Steam Deck.
+# The same as profiles/simplefps (modules and class list dropped), but optimize = "speed".
+# Measured on the Steam Deck (simplefps benchmark): 155 FPS against 115 with the "size" build, the
+# physics step about half as long; the template is ~46 MB instead of ~32 MB.
 # Used together with profile.gdbuild in this folder.
 
 production = "yes"
