@@ -20,7 +20,9 @@ Each folder in `profiles/` is one set of settings:
   (Project → Tools → Engine Compilation Configuration Editor → Detect from Project).
 
 Included:
-- `simplefps`: tuned for simplefps (Compatibility renderer, Jolt physics).
+- `simplefps`: tuned for simplefps (Compatibility renderer, Jolt physics). Optimized for size.
+- `simplefps-speed`: the same, optimized for speed (bigger, faster: for desktop builds; `simplefps`
+  stays the choice for Web, where download size matters most).
 - `generic-3d`: safe starting point for any 3D Compatibility-renderer game. No class list.
 
 ### New project
