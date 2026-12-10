@@ -1,0 +1,37 @@
+# Copies the official Godot editor (Linux, x86_64) into a release of this repository, unchanged.
+# Why: Claude's cloud workspace can't download from the internet, but it can fetch release files
+# from the owner's own repositories - with this it can open the projects, catch script errors before
+# a build, and run headless tests. Run by hand: Actions > Copy Godot editor into a release.
+name: Copy Godot editor into a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Godot version (e.g. 4.7.2-stable)"
+        default: "4.7.2-stable"
+        required: true
+  push:
+    paths: [".github/workflows/editor-release.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the official editor and put it in a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.event.inputs.version || '4.7.2-stable' }}
+        run: |
+          file="Godot_v${VERSION}_linux.x86_64.zip"
+          curl -fsSL -o "$file" "https://github.com/godotengine/godot/releases/download/${VERSION}/${file}"
+          curl -fsSL -o SHA512-SUMS.txt "https://github.com/godotengine/godot/releases/download/${VERSION}/SHA512-SUMS.txt"
+          grep " $file\$" SHA512-SUMS.txt | sha512sum -c -
+          tag="editor-${VERSION}"
+          gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --title "Godot editor $VERSION (official, unchanged)" \
+              --notes "The official Linux editor from github.com/godotengine/godot/releases, checked against its SHA512-SUMS. For Claude's workspace (no internet there)."
+          gh release upload "$tag" "$file" -R "$GITHUB_REPOSITORY" --clobber
