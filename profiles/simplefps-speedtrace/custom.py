@@ -1,5 +1,5 @@
-# TEST (2026-12-11): simplefps-speed with optimize = "speed_trace" (-O2 instead of -O3), to see whether
-# the milder optimisation fixes the callable_mp disconnect bug of simplefps-speed (README "Known issue").
+# simplefps-speed with optimize = "speed_trace" (-O2 instead of -O3): the -O3 build mishandles engine
+# signal disconnects (README "Known issue"). The desktop builds use this one since 2026-12-11.
 # Build settings for simplefps: slim Godot export templates, built for speed.
 # The same as profiles/simplefps (modules and class list dropped), but optimize = "speed".
 # Measured on the Steam Deck (simplefps benchmark): 155 FPS against 115 with the "size" build, the

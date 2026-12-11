@@ -14,6 +14,10 @@ on:
         description: "Release tag"
         default: "test-templates"
         required: true
+      plain_names:
+        description: "Keep the files' own names (for a release builds download from: the file names must be the template names)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUNS: ${{ github.event.inputs.runs }}
           TAG: ${{ github.event.inputs.tag }}
+          PLAIN: ${{ github.event.inputs.plain_names }}
         run: |
           mkdir out
           for r in $RUNS; do
@@ -35,11 +40,13 @@ jobs:
             # each artifact is a folder: name the file after it (the template files share names)
             for d in dl_$r/*/; do
               n=$(basename "$d")
-              for f in "$d"*; do cp "$f" "out/${n}__$(basename "$f")"; done
+              for f in "$d"*; do
+                if [ "$PLAIN" = "true" ]; then cp "$f" "out/$(basename "$f")"; else cp "$f" "out/${n}__$(basename "$f")"; fi
+              done
             done
           done
           ls -la out
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --title "Test templates ($TAG)" \
-              --notes "Test builds copied from Actions artifacts for Claude's workspace. Delete when the test is done."
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "$TAG" \
+              --notes "Copied from Actions artifacts (runs: $RUNS)."
           gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber

@@ -25,14 +25,16 @@ Included:
   stays the choice for Web, where download size matters most).
 - `generic-3d`: safe starting point for any 3D Compatibility-renderer game. No class list.
 
-### Known issue: `simplefps-speed` (4.7.2-stable build)
-Engine-made signal connections (`callable_mp`) can't be disconnected in this build: the log fills with
-"Attempt to disconnect a nonexistent connection from ..." (in simplefps: BoneAttachment3D on enemy
-skeletons, `skeleton_updated`, 150-180 per benchmark run), and binding again says "already connected".
-The `simplefps` (size) build and the editor don't do it; the two profiles differ only in
-`optimize = "speed"` vs `"size"` (both `lto = "full"`). Harmless in simplefps so far (the connections go
-when the node is freed). Next to try: the same profile with `optimize = "speed_trace"`, Linux only first,
-and the export test from asimplefpsgame's CLAUDE.md ("Known template bug"). Found 2026-12-11.
+### Known issue: `simplefps-speed` (4.7.2-stable build) - use `simplefps-speedtrace` instead
+Engine-made signal connections (`callable_mp`) can't be disconnected in the `optimize = "speed"` (-O3)
+build: the log fills with "Attempt to disconnect a nonexistent connection from ..." (in simplefps:
+BoneAttachment3D on enemy skeletons, `skeleton_updated`, 150-180 per benchmark run), and binding again
+says "already connected". Found and tested 2026-12-11:
+- `optimize = "speed_trace"` (-O2, profile `simplefps-speedtrace`): 0 errors; on the Steam Deck the same
+  average frame time as -O3, about 0.8 ms more on the slowest 1% of frames. The desktop builds use it.
+- `lto` makes no difference here: a build with `lto = "none"` came out byte for byte the same as the
+  `lto = "full"` one (so LTO wasn't in effect either way).
+- The size build (`simplefps`, web) and the editor never had it.
 
 ### New project
 1. Copy `profiles/generic-3d` to `profiles/<your-project>`.
