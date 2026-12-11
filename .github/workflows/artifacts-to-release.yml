@@ -1,0 +1,45 @@
+# Puts build artifacts of earlier runs into a release, unchanged.
+# Why: Claude's cloud workspace can't download Actions artifacts (their storage host is blocked there),
+# but it can fetch release files. Used for test templates (2026-12-11: the speed build's disconnect bug).
+# Run by hand: Actions > Artifacts to a release; delete the release when the test is done.
+name: Artifacts to a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: "Run ids, space separated (each run's artifacts all go in)"
+        required: true
+      tag:
+        description: "Release tag"
+        default: "test-templates"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the artifacts and put them in a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUNS: ${{ github.event.inputs.runs }}
+          TAG: ${{ github.event.inputs.tag }}
+        run: |
+          mkdir out
+          for r in $RUNS; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -D "dl_$r"
+            # each artifact is a folder: name the file after it (the template files share names)
+            for d in dl_$r/*/; do
+              n=$(basename "$d")
+              for f in "$d"*; do cp "$f" "out/${n}__$(basename "$f")"; done
+            done
+          done
+          ls -la out
+          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --prerelease --title "Test templates ($TAG)" \
+              --notes "Test builds copied from Actions artifacts for Claude's workspace. Delete when the test is done."
+          gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
