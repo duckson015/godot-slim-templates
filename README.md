@@ -25,6 +25,15 @@ Included:
   stays the choice for Web, where download size matters most).
 - `generic-3d`: safe starting point for any 3D Compatibility-renderer game. No class list.
 
+### Known issue: `simplefps-speed` (4.7.2-stable build)
+Engine-made signal connections (`callable_mp`) can't be disconnected in this build: the log fills with
+"Attempt to disconnect a nonexistent connection from ..." (in simplefps: BoneAttachment3D on enemy
+skeletons, `skeleton_updated`, 150-180 per benchmark run), and binding again says "already connected".
+The `simplefps` (size) build and the editor don't do it; the two profiles differ only in
+`optimize = "speed"` vs `"size"` (both `lto = "full"`). Harmless in simplefps so far (the connections go
+when the node is freed). Next to try: the same profile with `optimize = "speed_trace"`, Linux only first,
+and the export test from asimplefpsgame's CLAUDE.md ("Known template bug"). Found 2026-12-11.
+
 ### New project
 1. Copy `profiles/generic-3d` to `profiles/<your-project>`.
 2. Optionally add that project's detected `.gdbuild` file.

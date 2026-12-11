@@ -3,6 +3,8 @@
 # Measured on the Steam Deck (simplefps benchmark): 155 FPS against 115 with the "size" build, the
 # physics step about half as long; the template is ~46 MB instead of ~32 MB.
 # Used together with profile.gdbuild in this folder.
+# KNOWN ISSUE (2026-12-11): this build can't disconnect engine-made (callable_mp) signal connections -
+# see README "Known issue". The size build doesn't have it.
 
 production = "yes"
 optimize = "speed"
