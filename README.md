@@ -24,7 +24,9 @@ Included:
 - `simplefps-speed`: the same, optimized for speed (bigger, faster: for desktop builds; `simplefps`
   stays the choice for Web, where download size matters most).
 - simplefps / simplefps-speedtrace keep `SubViewport` (2026-12-13): the game's Plain 3D (alapok_stereo)
-  draws each eye's picture into one.
+  draws each eye's picture into one. They also keep `FlowContainer` (the menu's choice rows use
+  HFlowContainer) and `CameraAttributes` (a Camera3D property's type, used by alapok_stereo): exports
+  had failed on them since the alapok menu came in.
 - `generic-3d`: safe starting point for any 3D Compatibility-renderer game. No class list.
 
 ### Known issue: `simplefps-speed` (4.7.2-stable build) - use `simplefps-speedtrace` instead
