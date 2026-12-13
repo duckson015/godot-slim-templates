@@ -23,6 +23,8 @@ Included:
 - `simplefps`: tuned for simplefps (Compatibility renderer, Jolt physics). Optimized for size.
 - `simplefps-speed`: the same, optimized for speed (bigger, faster: for desktop builds; `simplefps`
   stays the choice for Web, where download size matters most).
+- simplefps / simplefps-speedtrace keep `SubViewport` (2026-12-13): the game's Plain 3D (alapok_stereo)
+  draws each eye's picture into one.
 - `generic-3d`: safe starting point for any 3D Compatibility-renderer game. No class list.
 
 ### Known issue: `simplefps-speed` (4.7.2-stable build) - use `simplefps-speedtrace` instead
