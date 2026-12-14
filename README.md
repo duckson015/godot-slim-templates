@@ -27,6 +27,9 @@ Included:
   draws each eye's picture into one. They also keep `FlowContainer` (the menu's choice rows use
   HFlowContainer) and `CameraAttributes` (a Camera3D property's type, used by alapok_stereo): exports
   had failed on them since the alapok menu came in.
+- simplefps / simplefps-speedtrace keep `AudioStreamPlayer3D` (2026-12-14): the game's enemy steps,
+  throws, fuses and explosions are heard from where they are (left / right). `AudioListener3D` stays
+  out: the camera is the listener.
 - `generic-3d`: safe starting point for any 3D Compatibility-renderer game. No class list.
 
 ### Known issue: `simplefps-speed` (4.7.2-stable build) - use `simplefps-speedtrace` instead

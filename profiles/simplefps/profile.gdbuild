@@ -30,7 +30,6 @@
 		"AudioStreamMP3",
 		"AudioStreamMicrophone",
 		"AudioStreamPlayer2D",
-		"AudioStreamPlayer3D",
 		"AudioStreamPlaylist",
 		"AudioStreamPolyphonic",
 		"AudioStreamSynchronized",
