@@ -4,7 +4,7 @@ Builds smaller Godot export templates on GitHub, per project.
 
 ## Build
 Actions → **Build slim export templates** → **Run workflow**:
-- **Godot version**: must match your editor exactly (e.g. `4.7.2-stable`).
+- **Godot version**: must match your editor exactly (e.g. `4.8-stable`).
 - **Profile**: the folder name inside `profiles/`.
 - Tick the platforms you want.
 - If macOS sits in the queue, cancel and pick another Mac machine.
@@ -48,6 +48,10 @@ says "already connected". Found and tested 2026-12-11:
 2. Optionally add that project's detected `.gdbuild` file.
 3. Run the workflow with the new profile name.
 4. Test every export. If something is missing, re-enable it in the profile and build again.
+
+Godot 4.8's build needs the Python `zstandard` module (installed next to scons in the workflow,
+2026-12-20: the first 4.8 builds stopped on it). The simplefps profiles' class lists carry over to 4.8
+as they are (every class in them still exists in 4.8; classes new in 4.8 are kept).
 
 Templates only work with the exact Godot version they were built from.
 Rebuild after updating Godot, or after adding node types the profile removed.

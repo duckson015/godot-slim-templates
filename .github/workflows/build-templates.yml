@@ -6,7 +6,7 @@ on:
       godot_version:
         description: "Godot version (must match your editor exactly)"
         type: string
-        default: "4.7.2-stable"
+        default: "4.8-stable"
       profile:
         description: "Profile folder name inside profiles/"
         type: string
@@ -59,7 +59,7 @@ jobs:
           sudo apt-get install -y build-essential pkg-config libx11-dev libxcursor-dev \
             libxinerama-dev libgl1-mesa-dev libglu1-mesa-dev libasound2-dev libpulse-dev \
             libudev-dev libxi-dev libxrandr-dev libwayland-dev
-          pip install scons
+          pip install scons zstandard
       - name: Build
         working-directory: godot
         run: scons platform=linuxbsd target=template_release arch=x86_64 ${{ steps.p.outputs.args }} -j$(nproc)
@@ -83,7 +83,7 @@ jobs:
         run: bash cfg/scripts/profile-args.sh
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install scons
+      - run: pip install scons zstandard
       - name: Build
         working-directory: godot
         run: scons platform=windows target=template_release arch=x86_64 ${{ steps.p.outputs.args }}
@@ -111,7 +111,7 @@ jobs:
           echo "version=$V" >> "$GITHUB_OUTPUT"
       - uses: mymindstorm/setup-emsdk@v14
         with: { version: "${{ steps.em.outputs.version }}" }
-      - run: pip install scons
+      - run: pip install scons zstandard
       - name: Build
         working-directory: godot
         run: scons platform=web target=template_release threads=${{ inputs.web_threads && 'yes' || 'no' }} ${{ steps.p.outputs.args }} -j$(nproc)
@@ -131,7 +131,7 @@ jobs:
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
       - id: p
         run: bash cfg/scripts/profile-args.sh
-      - run: pip3 install scons || pip3 install --break-system-packages scons
+      - run: pip3 install scons zstandard || pip3 install --break-system-packages scons zstandard
       - name: Build (Apple Silicon + Intel)
         working-directory: godot
         run: |
