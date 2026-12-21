@@ -43,6 +43,17 @@ says "already connected". Found and tested 2026-12-11:
   `lto = "full"` one (so LTO wasn't in effect either way).
 - The size build (`simplefps`, web) and the editor never had it.
 
+## Patches
+Every build applies `patches/*.patch` to the Godot source first (all of them, every platform and
+profile). A patch has to apply to the Godot version built: check them when moving to a new version.
+- `gles3-no-default-specializations.patch` (2026-12-21): the Compatibility renderer compiled 4 programs
+  (one per variant, with every light kind and lightmaps on) for each shader the first time it was used,
+  and drew with none of them - draws ask for their own specializations, compiled on the spot. In
+  simplefps's first launch (no shader cache) that was 100 of 226 programs, the heaviest ones: on a Ryzen
+  3 3250U laptop through ANGLE a lit material's first use took up to 6 s. With the patch only the programs
+  draws ask for are compiled (and cached). Exported games only: the editor (and a game run from it) is
+  the official Godot.
+
 ### New project
 1. Copy `profiles/generic-3d` to `profiles/<your-project>`.
 2. Optionally add that project's detected `.gdbuild` file.
