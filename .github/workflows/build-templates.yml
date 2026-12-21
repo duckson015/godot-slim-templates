@@ -84,9 +84,17 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install scons zstandard
+      # ANGLE (OpenGL ES on Direct3D 11), as in Godot's official Windows builds: the game can use the
+      # "opengl3_angle" driver. Without it the template has native OpenGL only. Why (2026-12-21, the
+      # owner's laptop, AMD Vega 3): native OpenGL in borderless fullscreen stalled every few frames
+      # in the swap (the desktop compositor) - 32 % of frames over 16.7 ms uncapped, and with vsync
+      # 30 or 24 FPS; ANGLE: 2 %, and a steady 60 with vsync.
+      - name: Download ANGLE
+        working-directory: godot
+        run: python misc/scripts/install_angle.py
       - name: Build
         working-directory: godot
-        run: scons platform=windows target=template_release arch=x86_64 ${{ steps.p.outputs.args }}
+        run: scons platform=windows target=template_release arch=x86_64 angle=yes ${{ steps.p.outputs.args }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.NAME }}-windows
