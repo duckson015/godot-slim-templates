@@ -52,7 +52,12 @@ profile). A patch has to apply to the Godot version built: check them when movin
   simplefps's first launch (no shader cache) that was 100 of 226 programs, the heaviest ones: on a Ryzen
   3 3250U laptop through ANGLE a lit material's first use took up to 6 s. With the patch only the programs
   draws ask for are compiled (and cached). Exported games only: the editor (and a game run from it) is
-  the official Godot.
+  the official Godot. Measured (2026-12-21, that laptop, exports of the same game build, a first launch
+  in an emptied user folder, 2 runs each): 33.5-34.5 s to the main menu without it, 20.1 s with it (the
+  engine's own start 6.3-7.1 -> 3.7 s; the game's warm-up 23.5 -> 12.9 s, 198 -> 113 programs); a launch
+  with the cache 5.0 -> 4.8 s; a 90 s play benchmark afterwards: no frame over 20 ms. In
+  `simplefps-speedtrace-4.8-stable` (Linux, Windows) and `simplefps-4.8-stable` (web: no shader cache
+  there, so it helps every launch).
 
 ### New project
 1. Copy `profiles/generic-3d` to `profiles/<your-project>`.
