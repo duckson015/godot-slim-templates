@@ -52,9 +52,10 @@ jobs:
       - uses: actions/checkout@v4
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
+      # (--ignore-whitespace: the Windows checkout has CRLF line ends, the patches LF)
       - name: Apply patches
         shell: bash
-        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$PWD/$p"; done
+        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose --ignore-whitespace "$PWD/$p"; done
       - id: p
         run: bash cfg/scripts/profile-args.sh
       - name: Install dependencies
@@ -84,9 +85,10 @@ jobs:
       - uses: actions/checkout@v4
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
+      # (--ignore-whitespace: the Windows checkout has CRLF line ends, the patches LF)
       - name: Apply patches
         shell: bash
-        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$PWD/$p"; done
+        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose --ignore-whitespace "$PWD/$p"; done
       - id: p
         run: bash cfg/scripts/profile-args.sh
       - uses: actions/setup-python@v5
@@ -118,9 +120,10 @@ jobs:
       - uses: actions/checkout@v4
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
+      # (--ignore-whitespace: the Windows checkout has CRLF line ends, the patches LF)
       - name: Apply patches
         shell: bash
-        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$PWD/$p"; done
+        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose --ignore-whitespace "$PWD/$p"; done
       - id: p
         run: bash cfg/scripts/profile-args.sh
       - name: Find the Emscripten version Godot uses
@@ -150,9 +153,10 @@ jobs:
       - uses: actions/checkout@v4
         with: { repository: godotengine/godot, ref: "${{ env.GODOT_TAG }}", path: godot }
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
+      # (--ignore-whitespace: the Windows checkout has CRLF line ends, the patches LF)
       - name: Apply patches
         shell: bash
-        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$PWD/$p"; done
+        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose --ignore-whitespace "$PWD/$p"; done
       - id: p
         run: bash cfg/scripts/profile-args.sh
       - run: pip3 install scons zstandard || pip3 install --break-system-packages scons zstandard
