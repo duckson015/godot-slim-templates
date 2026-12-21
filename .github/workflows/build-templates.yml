@@ -31,6 +31,10 @@ on:
         description: "macOS (Apple Silicon + Intel)"
         type: boolean
         default: false
+      patches:
+        description: "Apply patches/*.patch (off: the plain engine, to compare)"
+        type: boolean
+        default: true
       macos_runner:
         description: "Mac machine to build on (try another if one is stuck)"
         type: choice
@@ -54,6 +58,7 @@ jobs:
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
       # (--ignore-whitespace: the Windows checkout has CRLF line ends, the patches LF)
       - name: Apply patches
+        if: inputs.patches
         shell: bash
         run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose --ignore-whitespace "$PWD/$p"; done
       - id: p
@@ -87,6 +92,7 @@ jobs:
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
       # (--ignore-whitespace: the Windows checkout has CRLF line ends, the patches LF)
       - name: Apply patches
+        if: inputs.patches
         shell: bash
         run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose --ignore-whitespace "$PWD/$p"; done
       - id: p
@@ -122,6 +128,7 @@ jobs:
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
       # (--ignore-whitespace: the Windows checkout has CRLF line ends, the patches LF)
       - name: Apply patches
+        if: inputs.patches
         shell: bash
         run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose --ignore-whitespace "$PWD/$p"; done
       - id: p
@@ -155,6 +162,7 @@ jobs:
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
       # (--ignore-whitespace: the Windows checkout has CRLF line ends, the patches LF)
       - name: Apply patches
+        if: inputs.patches
         shell: bash
         run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose --ignore-whitespace "$PWD/$p"; done
       - id: p
