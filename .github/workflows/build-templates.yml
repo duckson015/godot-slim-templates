@@ -54,7 +54,7 @@ jobs:
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
       - name: Apply patches
         shell: bash
-        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$p"; done
+        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$PWD/$p"; done
       - id: p
         run: bash cfg/scripts/profile-args.sh
       - name: Install dependencies
@@ -86,7 +86,7 @@ jobs:
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
       - name: Apply patches
         shell: bash
-        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$p"; done
+        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$PWD/$p"; done
       - id: p
         run: bash cfg/scripts/profile-args.sh
       - uses: actions/setup-python@v5
@@ -120,7 +120,7 @@ jobs:
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
       - name: Apply patches
         shell: bash
-        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$p"; done
+        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$PWD/$p"; done
       - id: p
         run: bash cfg/scripts/profile-args.sh
       - name: Find the Emscripten version Godot uses
@@ -152,7 +152,7 @@ jobs:
       # our engine changes (patches/*.patch, all of them, every platform): see README "Patches"
       - name: Apply patches
         shell: bash
-        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$p"; done
+        run: for p in cfg/patches/*.patch; do echo "$p"; git -C godot apply --verbose "$PWD/$p"; done
       - id: p
         run: bash cfg/scripts/profile-args.sh
       - run: pip3 install scons zstandard || pip3 install --break-system-packages scons zstandard
