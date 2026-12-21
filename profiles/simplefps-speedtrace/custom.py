@@ -58,7 +58,9 @@ module_denoise_enabled = "no"
 module_msdfgen_enabled = "no"
 module_minimp3_enabled = "no"
 module_interactive_music_enabled = "no"
-module_astcenc_enabled = "no"
+# astcenc kept (2026-12-21): the Windows build links ANGLE (the opengl3_angle driver), which needs it
+# (LNK2019 astcenc_* without it).
+module_astcenc_enabled = "yes"
 module_etcpak_enabled = "no"
 module_cvtt_enabled = "no"
 module_betsy_enabled = "no"
