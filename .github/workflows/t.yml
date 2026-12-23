@@ -1,0 +1,24 @@
+name: tmp lua windows test
+on: { push: { branches: [tmp-lua-windows-test] } }
+permissions: { contents: write }
+jobs:
+  t:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release download simplefps-mods-4.8-stable -R "$GITHUB_REPOSITORY" -p '*.exe' -D tpl
+          curl -sSL -o g.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_win64.exe.zip && 7z x -y g.zip >/dev/null
+          curl -sSL -o l.zip https://github.com/gilzoide/lua-gdextension/releases/download/0.8.2/lua-gdextension.zip && 7z x -y -oproj l.zip >/dev/null
+          T=$(cygpath -m "$PWD/tpl/godot.windows.template_release.x86_64.exe")
+          printf '[preset.0]\n\nname="Windows"\nplatform="Windows Desktop"\nrunnable=true\nexport_filter="all_resources"\ninclude_filter=""\nexclude_filter=""\nexport_path=""\nscript_export_mode=2\n\n[preset.0.options]\n\ncustom_template/debug="%s"\ncustom_template/release="%s"\nbinary_format/embed_pck=true\nbinary_format/architecture="x86_64"\ntexture_format/s3tc_bptc=true\n' "$T" "$T" > proj/export_presets.cfg
+          mkdir out; G=./Godot_v4.8-stable_win64_console.exe
+          timeout 200 $G --headless --path proj --import > imp.txt 2>&1 || true
+          timeout 200 $G --headless --path proj --export-release Windows ../out/t.exe > exp.txt 2>&1 || true
+          cp -r proj/mods out/; ls -l out
+          cd out; timeout 100 ./t.exe --headless > ../result.txt 2>&1; echo "exit $?" >> ../result.txt; cd ..; tail -20 exp.txt >> result.txt
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add result.txt; git commit -qm result; git push -q
