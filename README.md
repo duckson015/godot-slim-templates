@@ -30,6 +30,8 @@ Included:
 - simplefps / simplefps-speedtrace keep `AudioStreamPlayer3D` (2026-12-14): the game's enemy steps,
   throws, fuses and explosions are heard from where they are (left / right). `AudioListener3D` stays
   out: the camera is the listener.
+- `simplefps-mods` (2026-12-23, a test): simplefps-speedtrace plus runtime .glb loading and what the Lua
+  extension (gilzoide/lua-gdextension) needs. Desktop only so far.
 - `generic-3d`: safe starting point for any 3D Compatibility-renderer game. No class list.
 
 ### Known issue: `simplefps-speed` (4.7.2-stable build) - use `simplefps-speedtrace` instead
